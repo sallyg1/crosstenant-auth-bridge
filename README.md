@@ -68,7 +68,7 @@ The diagram describes the checked-in infrastructure and runtime, not live deploy
 1. **Client Call**: The frontend client (e.g., [sharepoint-foundry-agent-webpart](https://github.com/sallyg1/sharepoint-foundry-agent-webpart)) requests a token for `api://<API_CLIENT_ID>/access_as_user` using Tenant A's Entra ID.
 2. **In-Code Cryptographic Validation**: The HTTP request hits the Azure Function `POST /api/chat`. `JwtAuthenticationMiddleware` intercepts the request and verifies the JWT against Tenant A's OpenID Connect discovery document (`https://login.microsoftonline.com/{tenantAId}/v2.0`).
 3. **Audience & Authority Check**: Validates that:
-   - `Issuer` matches `https://login.microsoftonline.com/{tenantAId}/v2.0` or `https://sts.windows.net/{tenantAId}/`.
+   - `Issuer` matches `https://login.microsoftonline.com/{tenantAId}/v2.0` (v2.0 tokens only; requires `api.requestedAccessTokenVersion = 2` on Tenant A's App Registration).
    - `Audience` matches the configured `API_CLIENT_ID` or `api://{API_CLIENT_ID}`.
    - Token is active and cryptographically signed with Tenant A's current signing keys.
 4. **Token Audience Scoping**: Azure AI Foundry SDK (`Azure.AI.Projects`) defaults to the commercial audience (`https://ai.azure.com/.default`). `ScopedCredential.cs` wraps `DefaultAzureCredential` to target the sovereign cloud scope (`https://ai.azure.us/.default`).

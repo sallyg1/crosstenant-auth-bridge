@@ -32,12 +32,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
-            // v1 tokens (accessTokenAcceptedVersion null/1) use the sts.windows.net issuer.
-            ValidIssuers =
-            [
-                $"https://login.microsoftonline.com/{tenantAId}/v2.0",
-                $"https://sts.windows.net/{tenantAId}/"
-            ],
+            // Requires api.requestedAccessTokenVersion = 2 on Tenant A's App Registration.
+            ValidIssuers = [$"https://login.microsoftonline.com/{tenantAId}/v2.0"],
             ValidateAudience = true,
             ValidAudiences = [apiClientId, $"api://{apiClientId}"],
             ValidateLifetime = true,
